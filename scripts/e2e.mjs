@@ -52,7 +52,7 @@ try {
     checks.push(name);
     console.log("PASS", name);
   };
-  await page.goto("http://127.0.0.1:4187");
+  await page.goto("http://127.0.0.1:4187/?mode=classic");
   await ready();
   await page.screenshot({ path: "artifacts/menu.png" });
   await click("new-run");

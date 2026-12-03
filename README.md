@@ -1,105 +1,50 @@
-# Court Kings — basketball scoring auto-battler (working title)
+# Court Kings — eight-team tournament prototype
 
-A playable single-player browser game built with **Babylon.js + TypeScript**. Draft a crew, place it on a tiled basketball arena, and combine independent shot timers, blocks, rebounds, charge passes, steals, coaches, and crowd support.
+A basketball scoring auto-battler built with **Babylon.js + TypeScript**. You draft and position a crew, choose tactics, then watch automatic single-ball basketball against seven persistent AI teams.
 
-**Status:** local alpha; no deployment performed. Every visible athlete, hoop, ball, and courtside character is generated from geometry. No purchased or generated model files are required.
+This branch is a gameplay experiment, not an online multiplayer release. No deployment has been performed.
 
-## Ready-made local playtest
+## Play
 
-Download [`playtest/Court-Kings-Local.zip`](playtest/Court-Kings-Local.zip), extract it, and run `PLAY-WINDOWS.cmd`, or run `node scripts/serve.mjs` inside the extracted folder. This package needs Node.js but does not need npm installation. It is a snapshot of this first playtest build. The source workflow below is the right choice for development.
-
-## Run locally
-
-Install Node.js 22.12+ (Node 24 was used for validation), then:
+Use Node.js 22.12+:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the localhost URL printed in the terminal. On Windows, `start-local.cmd` installs dependencies if needed, builds the game, and starts the built version.
+Open the URL printed by Vite. Choose a starting crew and **Start tournament**. The tournament is now the default screen. The earlier multi-ball game remains at **Original prototype** (`?mode=classic`), with separate saves.
 
-For a production build:
+A prebuilt playtest is available in [`playtest/Court-Kings-Tournament.zip`](playtest/Court-Kings-Tournament.zip). Extract it and run `PLAY-WINDOWS.cmd`, or `node scripts/serve.mjs`. Node is required; npm installation is not needed for that package.
 
-```sh
-npm run build
-npm run preview
-```
+## First five minutes
 
-Keep the terminal open while playing. Use a local HTTP server; opening `index.html` with `file://` does not work with JavaScript modules.
+1. Start with **Street chemistry**, seed **42**.
+2. Recruit **Rocket** from the shop. Spend 4 gold on **Upgrade** to unlock a fourth lineup slot.
+3. Click the Rocket reserve card, then an empty formation tile. Select **Attack the rim** or leave **Motion offense** to compare.
+4. Press **Play round**. Pause or use 1× / 2× / 4× speed. Switch between the four simultaneously simulated games.
+5. Read the box score, then **Next round**. Recruit, merge, scout, reposition and play again.
 
-## What you can play
+Seven league rounds lead to top-four semifinals and a final. If eliminated, you can watch the remaining playoff games. The prototype deliberately has untimed preparation so you can experiment.
 
-- **Road to the Crown:** reach eight round wins before losing 100 team health. Runs end after at most 16 rounds.
-- **Daily Court:** the UTC date supplies a shared deterministic seed. Results are local; there is no online leaderboard.
-- **Practice Lab:** maximum level, 99 replenishing gold, free access to all athletes, four rival styles, four difficulties, free upgrade toggles, and repeatable rounds for comparisons.
-- **Two challenges:** no rerolls, or a two-athlete opening.
-- **18 athletes / 7 roles / 4 origins:** distinct abilities, triple-copy merges up to three stars, team synergies, and tactical placement.
-- **Economy:** five-offer shop, bench, selling, shop lock, rerolls, training, interest, and streak income.
-- **Courtside:** four coaches, a mascot or superfan, and a sixth athlete at maximum level.
-- **Run upgrades:** choose one of three offers before rounds 4, 7, and 10.
-- **Presentation:** animated primitive characters, shooting arcs, dunk dashes, block/rebound poses, charge beams, score pulses, event feed, synthesized sound effects, and three jerseys / three court themes.
-- **Progress:** automatic local saves, safe recovery after interrupted rounds, JSON backup export/import, a scorebook, and completed-run records.
-- **Controls:** mouse, touch, drag and drop, keyboard placement, pause, 1×/2×/4× speed, reduced movement, and low graphics mode.
+## Implemented
 
-This is scoring with auto-battler rules: multiple balls can be in flight at once, each athlete acts on an independent timer, and there is no conventional possession clock or live coaching input during a round.
-
-## Morning playtest
-
-1. Choose **Street Chemistry** in a normal run. Buy the first two matching offers to see a merge.
-2. Keep your shooter in one of the three leftmost columns for three-point shots. Keep a playmaker within three tiles, and a center near your left basket.
-3. Play a round. Inspect actual points, blocks, rebounds, assists, and steals in its report.
-4. In **Practice Lab**, recruit Nova, Maestro, or Velvet for free. Three copies still merge. Add a coach and support through **Manage / Staff**.
-5. Use **Run same lineup again** to reproduce the result. Then change the formation, rival, or upgrade and compare it with the previous result.
-6. On a smaller screen, use **Athlete / Staff / Recruit** beneath the court. The athlete selector can inspect pieces without clicking their models.
-
-Keys: **R** rerolls, **F** buys XP, **Space** starts/pauses, **arrow keys** move the selected athlete, **Escape** closes optional dialogs. Preparation has no time limit. Opening a dialog pauses simulation; leaving the browser tab pauses an active round.
+- Eight persistent crews; balanced round-robin home/away schedule; standings, seeded tiebreaks and playoffs.
+- One shared ball, passes, screens, shot contests, steals, blocks, rebounds and putbacks. Scores are 2 or 3; no health/damage system.
+- 45-second rounds, overtime, golden basket and a bounded deadlock shootout.
+- Twelve athletes, four origins, five traits and three positional roles; unique-athlete chemistry.
+- Shared limited recruit pool, five-offer shop, gold/interest, locks, bench, selling and three-copy star upgrades.
+- Capacity progression from three to five athletes. Three offensive schemes, four defensive schemes and three coaches.
+- Cosmetic home arenas: beach, cage, forest and rooftop. Procedural 3D stand-ins, plus a tactical canvas view that also works without WebGL.
+- Browser-local autosave. Interrupted live rounds return to preparation on reload. The old prototype save is untouched.
 
 ## Validation
 
 ```sh
-npm test                   # simulation, economy, inventory, saves, full campaign lifecycle
-npm run test:balance       # 300 untouched starter rounds
-npm run test:campaign      # 300 complete automated campaigns
-npm run build              # strict TypeScript check and Vite production bundle
-npm run test:e2e           # interactive Chromium browser checks
-npm run format:check
+npm test
+npm run build
 ```
 
-Browser tests write screenshots to `artifacts/`. On Linux the test runner uses the bundled headless Chromium package. On macOS/Windows, install the Playwright browser with `npx playwright install chromium`, or provide `CHROME_PATH`. To test the production bundle instead of the development server, set `TEST_PRODUCTION=1` before running `npm run test:e2e`.
+[Prototype rules, tradeoffs and QA](docs/TOURNAMENT_PROTOTYPE.md) explain the current scope. The existing `npm run test:e2e` script still exercises the **classic** game, now explicitly at `?mode=classic`. Tournament browser validation is recorded in the prototype notes.
 
-For Windows PowerShell:
-
-```powershell
-$env:TEST_PRODUCTION = "1"
-npm run test:e2e
-```
-
-See [QA notes](docs/QA.md), [game rules](docs/GAMEPLAY.md), [architecture](docs/ARCHITECTURE.md), and the [art replacement plan](docs/ART_HANDOFF.md).
-
-## Cloudflare preparation
-
-`wrangler.jsonc` configures one Worker serving the built static assets. No database, server secrets, or backend service is needed for this edition.
-
-When deployment is authorized:
-
-```sh
-npm ci
-npm run check
-npx wrangler login
-npm run deploy
-```
-
-`deploy` builds before publishing. Confirm the target account and Worker name first. Local development and build commands do not publish anything. See [deployment notes](docs/DEPLOYMENT.md).
-
-## Scope
-
-This is a complete **local single-player alpha loop**, ready for playtesting and replacing placeholder art. It does not contain online matchmaking, server-authoritative economy, accounts, real-money checkout, paid cosmetic entitlements, a Steam build, or production character assets. Local saves are editable by their owner. Do not attach competitive rewards or paid purchases to this client-only profile.
-
-Human playtesting and tuning remain essential. Automated campaign success rates measure one scripted buying policy, not how real players will perform or whether they will find the game fun.
-
-## In-game screenshots
-
-![Opening recruitment board](docs/screenshots/opening.png)
-
-![Six-athlete practice round](docs/screenshots/practice-battle.png)
+[Original prototype documentation](docs/CLASSIC_PROTOTYPE.md) covers the earlier game. Its prebuilt zip is a separate older snapshot. Neither build contains production player models, online matchmaking, real purchases, superfan units or a finalized balance pass.
